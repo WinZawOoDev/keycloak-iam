@@ -1,10 +1,22 @@
 services:
+  keycloak:
+    container_name: keycloak-iam
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./keycloak/realm/data:/opt/keycloak/data/import
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    ports:
+      - "8080:8080" # HOST_PORT:CONTAINER_PORT
+    networks:
+      - postgres_network
   postgres:
-    # see https://hub.docker.com/_/postgres for list of postgres image versions on docker hub
-    #image: postgres:latest # To download the latest image
-    #image: postgres:17.4-alpine # To download a specific version, here the version 17.4 of Postgresql under an alpine linux distribution
-    image: postgres:17.4 # To download a specific version, here the version 17.4 of Postgresql
     container_name: postgres
+    image: postgres:17
     volumes:
       - ./postgresql_data:/var/lib/postgresql/data
       - ./initdb.d:/docker-entrypoint-initdb.d
@@ -15,7 +27,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432" # HOST_PORT:CONTAINER_PORT
+      - "5432:5432" 
     networks:
       - postgres_network
   pgadmin:
@@ -34,7 +46,7 @@ services:
     depends_on:
       - postgres
     ports:
-      - "5433:80" # HOST_PORT:CONTAINER_PORT
+      - "5433:80"
     networks:
       - postgres_network
 
