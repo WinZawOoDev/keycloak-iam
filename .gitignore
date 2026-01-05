@@ -1,1 +1,5 @@
 .env
+initdb.d
+keycloak
+pgadmin_working_dir
+postgresql_data

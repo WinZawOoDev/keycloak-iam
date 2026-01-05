@@ -6,8 +6,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./keycloak/realm/data:/opt/keycloak/data/import
-    env_file:
-      - .env
+    entrypoint: ["/opt/keycloak/bin/kc.sh","start-dev"]
     depends_on:
       - postgres
     ports:
@@ -27,34 +26,25 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432" 
+      - "5432:5432"
     networks:
       - postgres_network
   pgadmin:
-    # see https://hub.docker.com/r/dpage/pgadmin4
-    image: dpage/pgadmin4:latest # To download the latest image
-    container_name: pgadmin
+    image: dpage/pgadmin4
+    user: "${UID}:${GID}"
+    restart: always
     volumes:
       - ./pgadmin_working_dir:/var/lib/pgadmin
-      - ./pgadmin_config_dir:/pgadmin4
-    env_file:
-      - .env
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: admin@postgres.com
+      PGADMIN_DEFAULT_PASSWORD: postgres
     depends_on:
       - postgres
     ports:
       - "5433:80"
     networks:
       - postgres_network
-
 volumes:
-  postgresql_data:
-    driver: local
-  pgadmin_working_dir:
-    driver: local
   pgadmin_config_dir:
     driver: local
 

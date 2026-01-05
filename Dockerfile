@@ -1,11 +1,11 @@
 FROM quay.io/keycloak/keycloak:latest AS builder
 
 # Enable health and metrics support
-ARG KC_HEALTH_ENABLED
-ARG KC_METRICS_ENABLED
+ENV KC_HEALTH_ENABLED=true
+ENV KC_METRICS_ENABLED=true
 
 # Configure a database vendor
-ARG KC_DB
+ENV KC_DB=postgres
 
 WORKDIR /opt/keycloak
 # for demonstration purposes only, please make sure to use proper certificates in production instead
@@ -16,9 +16,11 @@ FROM quay.io/keycloak/keycloak:latest
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 
 # change these values to point to a running postgres instance
-ARG KC_DB
-ARG KC_DB_URL
-ARG KC_DB_USERNAME
-ARG KC_DB_PASSWORD
-ARG KC_HOSTNAME
+ENV KC_DB=postgres
+ENV KC_DB_URL=jdbc:postgresql://postgres:5432/kc_db
+ENV KC_DB_USERNAME=postgres
+ENV KC_DB_PASSWORD=postgres
+ENV KC_HOSTNAME=localhost
+ENV KC_BOOTSTRAP_ADMIN_USERNAME=admin
+ENV KC_BOOTSTRAP_ADMIN_PASSWORD=admin
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
